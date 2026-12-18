@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.prasannar.lcdhome'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.prasannar.lcdhome'
+        minSdk 26
+        targetSdk 35
+        versionCode 7
+        versionName '0.7'
+    }
+    flavorDimensions = ['notes']
+    productFlavors {
+        full { dimension 'notes' }
+        tap { dimension 'notes' }
+    }
+    signingConfigs {
+        lcd {
+            storeFile file('../lcd-home.keystore')
+            storePassword 'android'
+            keyAlias 'lcd'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.lcd }
+        release { signingConfig signingConfigs.lcd }
+    }
+    lint { abortOnError false }
+}

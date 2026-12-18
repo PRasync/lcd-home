@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LCD Home</string>
+    <string name="dial_name">LCD Phone</string>
+    <string name="panel_name">LCD panel</string>
+    <color name="ground">#10150e</color>
+    <style name="Lcd" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:colorPrimary">@color/ground</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>
