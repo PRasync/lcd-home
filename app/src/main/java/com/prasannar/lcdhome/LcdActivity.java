@@ -60,8 +60,9 @@ abstract class LcdActivity extends Activity {
                 fullScreen();
             }
         };
-        if (state != null) ui.restore(state.getFloatArray("page"));
         phone.start(redraw);
+        // After start: opening a page can ask the phone for data.
+        if (state != null) ui.restore(state.getFloatArray("page"));
     }
 
     @Override

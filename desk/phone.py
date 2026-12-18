@@ -147,6 +147,8 @@ log = sh('logcat -d -v brief')
 mine = [l for l in log.splitlines() if 'LcdHome' in l and l.startswith('E') or 'FATAL EXCEPTION' in l or ('AndroidRuntime' in l and P in l)]
 if mine:
     bad.append('errors in the log')
-    print('\n'.join(log.splitlines()[-400:]) if any('FATAL' in l for l in mine) else '\n'.join(mine[:60]))
+    lines = log.splitlines()
+    crash = [i for i, l in enumerate(lines) if 'FATAL EXCEPTION' in l]
+    print('\n'.join(lines[crash[0]:crash[0] + 60]) if crash else '\n'.join(mine[:60]))
 print('all good' if not bad else 'FAILED: ' + '; '.join(bad))
 sys.exit(1 if bad else 0)
