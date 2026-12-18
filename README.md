@@ -24,6 +24,8 @@ Plain Java. No libraries. No ads, no accounts, no tracking. The app is about 200
 
 There are two versions, because Google Play Protect blocks tapped installs of apps that can read notifications.
 
+Get both files from the [Releases page](https://github.com/PRasync/lcd-home/releases).
+
 | File | How | Notifications |
 |---|---|---|
 | `LCD-Home-tap.apk` | Open it on the phone | No |

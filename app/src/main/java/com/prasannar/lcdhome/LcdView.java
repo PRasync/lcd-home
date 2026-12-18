@@ -2,6 +2,7 @@ package com.prasannar.lcdhome;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -28,6 +29,7 @@ final class LcdView extends View {
     private long lastFrame;
     private String error;
     private int ground;
+    private Canvas scratch;
     /** Runs when the background colour changes. */
     Runnable onGround;
     /** On the call screen, an error must still leave a way to answer and hang up. */
@@ -204,6 +206,26 @@ final class LcdView extends View {
         }
         invalidate();
         return true;
+    }
+
+    /**
+     * A reader can join after the page was drawn, for example a test tool that reads the screen once.
+     * The page was then drawn without its words noted, so draw it once more, off screen, noting them.
+     */
+    void noteWords() {
+        if (ui.speak || error != null || getWidth() == 0) return;
+        if (scratch == null) scratch = new Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888));
+        Canvas real = brush.canvas;
+        brush.canvas = scratch;
+        brush.k = k;
+        ui.speak = true;
+        try {
+            ui.draw(brush);
+        } catch (Throwable t) {
+            // The next real frame shows the error.
+        }
+        brush.canvas = real;
+        invalidate();
     }
 
     float unit() {

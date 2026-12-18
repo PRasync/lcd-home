@@ -30,6 +30,7 @@ final class Reader extends AccessibilityNodeProvider {
 
     @Override
     public AccessibilityNodeInfo createAccessibilityNodeInfo(int id) {
+        view.noteWords();
         if (id == View.NO_ID) {
             AccessibilityNodeInfo n = AccessibilityNodeInfo.obtain(view);
             view.onInitializeAccessibilityNodeInfo(n);
