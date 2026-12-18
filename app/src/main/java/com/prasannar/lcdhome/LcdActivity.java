@@ -60,7 +60,14 @@ abstract class LcdActivity extends Activity {
                 fullScreen();
             }
         };
+        if (state != null) ui.restore(state.getFloatArray("page"));
         phone.start(redraw);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putFloatArray("page", view.ui.keep());
     }
 
     private EditText field;

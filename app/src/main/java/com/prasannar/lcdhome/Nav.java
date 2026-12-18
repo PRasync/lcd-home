@@ -79,6 +79,31 @@ abstract class Nav extends Pen {
         return p && q || (a == SHADE || a == QUICK) && (b == SHADE || b == QUICK);
     }
 
+    /** The page and the way back to it. Android can rebuild the screen, for example after a new wallpaper. */
+    float[] keep() {
+        float[] k = new float[2 + trail.size() * 2];
+        k[0] = screen;
+        k[1] = scroll;
+        for (int i = 0; i < trail.size(); i++) {
+            k[2 + i * 2] = trail.get(i)[0];
+            k[3 + i * 2] = trail.get(i)[1];
+        }
+        return k;
+    }
+
+    /** Opens the kept page again. A call, the app lock code and a text being typed start fresh. */
+    void restore(float[] k) {
+        if (k == null || k.length < 2 || k.length % 2 == 1 || !comesBack((int) k[0])) return;
+        trail.clear();
+        for (int i = 2; i < k.length; i += 2) if (comesBack((int) k[i])) trail.add(new float[]{k[i], k[i + 1]});
+        show((int) k[0], Math.max(0, k[1]));
+        fade = 0;
+    }
+
+    private static boolean comesBack(int p) {
+        return p >= HOME && p <= GRID && p != GATE && p != CALL && p != REPLY && p != RENAME;
+    }
+
     void go(int to) {
         if (guest && to == HOME) {
             s.leave();
