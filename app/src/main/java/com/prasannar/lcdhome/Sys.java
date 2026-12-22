@@ -197,6 +197,12 @@ interface Sys extends Panel.Choices {
     /** -1 previous, 0 play or pause, 1 next. */
     void mediaCmd(int c);
 
+    /** Turns the screen off. The first time, Android asks to let LCD Home do that. */
+    void lockScreen();
+
+    /** Asks for, or gives back, the right to turn the screen off. */
+    void lockAdmin(boolean on);
+
     List<Event> events();
 
     List<Day> weather();

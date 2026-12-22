@@ -108,16 +108,18 @@ abstract class SettingsPages extends PhonePages {
 
     void feel() {
         float y = begin("Look and feel");
-        float r = group(y, "Screen", 5 * ROW);
+        float r = group(y, "Screen", 6 * ROW);
         String[][] t = {{"LCD lines", "lines"}, {"Status line on top", "strip"}, {"Fade between pages", "fade"}, {"Key clicks", "clicks"}};
         for (String[] f : t) r = flip(r, f[0], on(f[1]) ? "On" : "Off", on(f[1]), FLIP, f[1]);
         boolean dark = num("black", 0) == 1;
         r = flip(r, "Pure black, saves battery", dark ? "On" : "Off", dark, SET, new String[]{"black", dark ? "0" : "1"});
+        boolean tap2 = num("dtlock", 0) == 1;
+        r = flip(r, "Double tap home to lock", tap2 ? "On" : "Off", tap2, SET, new String[]{"dtlock", tap2 ? "0" : "1"});
         y = after(r);
         r = group(y, "Keyboard height", 40);
         choose(r + 2, "kb", 1, "Small", "Mid", "Tall");
         y = r + 40;
-        for (String l : wrap("Clicks follow your ring mode. They are silent on buzz and mute.", W - 2 * PAD - 12, 3, SMALL)) {
+        for (String l : wrap("Clicks follow your ring mode. They are silent on buzz and mute. After a double tap lock, Android asks for your PIN, not your fingerprint.", W - 2 * PAD - 12, 5, SMALL)) {
             tx(l, PAD + 6, y + 14, 18, Ink.MONO, SMALL, D);
             y += 18;
         }

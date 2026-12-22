@@ -28,7 +28,7 @@ abstract class Pen {
     int G, F, D, L, P;
 
     /** Ground and ink of each tint. */
-    private static final int[][] INKS = {{0x10150e, 0xb9c79b}, {0x171006, 0xf0b865}, {0x0c1317, 0xa9c9d8}, {0x121212, 0xd2d0c8}};
+    private static final int[][] INKS = {{0x10150e, 0xd9ebb3}, {0x171006, 0xffc878}, {0x0c1317, 0xc0e0ef}, {0x121212, 0xebe9e1}};
 
     /** Pure black ground. An AMOLED screen switches those pixels off. */
     boolean black;
@@ -43,8 +43,8 @@ abstract class Pen {
         } else if (black) a = 0;
         G = 0xff000000 | a;
         F = c == 0 ? 0xff000000 | b : c > 0 ? mix(b, light ? 0 : 0xffffff, c * 0.12f) : mix(b, a, -c * 0.07f);
-        D = mix(a, F & 0xffffff, 0.72f + c * 0.02f);
-        L = mix(a, F & 0xffffff, 0.27f);
+        D = mix(a, F & 0xffffff, 0.80f + c * 0.02f);
+        L = mix(a, F & 0xffffff, 0.32f);
         P = mix(a, F & 0xffffff, 0.07f);
     }
 

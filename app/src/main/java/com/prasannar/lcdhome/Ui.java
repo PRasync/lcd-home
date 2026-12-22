@@ -84,6 +84,7 @@ final class Ui extends LockPage {
             case SET:
                 s.setPref(((String[]) arg)[0], ((String[]) arg)[1]);
                 if (((String[]) arg)[0].equals("black")) s.lockChanged();
+                if (((String[]) arg)[0].equals("dtlock")) s.lockAdmin(((String[]) arg)[1].equals("1"));
                 break;
             case UNLOCK: setLocked((Sys.App) arg, false); break;
             case RANGE: s.setPref("range", String.valueOf(n)); scroll = 0; s.loadStats(n); break;
@@ -351,7 +352,7 @@ final class Ui extends LockPage {
             drawSheet();
         }
         if (on("lines")) {
-            g.lines(light() ? 0x10000000 : 0x40000000, 0, 0, W, H);
+            g.lines(light() ? 0x10000000 : 0x26000000, 0, 0, W, H);
         }
         if (pressed != null && !dragging && pressed.act != KEY && pressed.act != NOTHING && pressed.act != SHEET_OFF)
             g.fill(F & 0xffffff | 0x26000000, pressed.x, pressed.y, pressed.w, pressed.h);
@@ -783,7 +784,7 @@ final class Ui extends LockPage {
         if (m != null) {
             tx(fit(m.title, 180, Ink.MONO, BODY), PAD + 2, y, 42, Ink.MONO, BODY, F);
             media(m, W - PAD - 63, y + 21);
-            bar(PAD, y + 46, W - 2 * PAD, m.len > 0 ? (float) m.pos / m.len : 0, 4);
+            if (m.len > 0) bar(PAD, y + 46, W - 2 * PAD, (float) m.pos / m.len, 4);
         }
         boolean full = s.notesBuild();
         bottom(full ? "Notifications" : null, GO, SHADE, "Settings", GO, SETTINGS);

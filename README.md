@@ -11,6 +11,7 @@ Plain Java. No libraries. No ads, no accounts, no tracking. The app is about 200
 ## What it does
 
 - **Home:** date, clock, calendar, weather, screen time, and up to 20 apps. Pick the grid, the icon size and the weather size. Any app icon can turn into LCD dots.
+  Music buttons show between Settings and Apps while music plays. Double tap an empty spot to lock the phone, if you turn it on.
 - **Apps:** a plain list with search. Hold an app to rename it, hide it, change its icon, lock it, or open its shortcuts.
 - **Calls:** keypad, recent calls, contacts, incoming and in-call screens, with buttons where your thumb expects them. Two SIMs, call waiting and merge work.
 - **Notifications:** read, reply, dismiss, and copy login codes.
@@ -74,7 +75,8 @@ Everything is off until you allow it.
 | Calendar | Events on Home and on the lock panel |
 | Usage access | Screen time and unlocks. Stays on the phone |
 | Calls and contacts | Only when LCD Home is your phone app |
-| Notifications (usb version) | Shown on screen. Never stored or sent |
+| Notifications (usb version) | Shown on screen, with song names. Never stored or sent |
+| Screen lock (device admin) | Only for double tap to lock. After it, Android asks for your PIN, not your fingerprint. Turn the double tap off before you uninstall |
 | Location | Optional, only for the Wi-Fi name. Android hides the name without it |
 | Change settings, Do not disturb | Brightness, rotation and the Quiet tile |
 

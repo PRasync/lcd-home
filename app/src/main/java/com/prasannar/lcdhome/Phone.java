@@ -9,6 +9,7 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.RemoteInput;
+import android.app.admin.DevicePolicyManager;
 import android.bluetooth.BluetoothAdapter;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -46,6 +47,7 @@ import android.provider.CalendarContract;
 import android.provider.CallLog;
 import android.provider.ContactsContract;
 import android.provider.Settings;
+import android.view.KeyEvent;
 import android.service.notification.StatusBarNotification;
 import android.telecom.PhoneAccount;
 import android.telecom.PhoneAccountHandle;
@@ -153,6 +155,7 @@ final class Phone implements Sys {
         public void onReceive(Context c, Intent i) {
             if (Intent.ACTION_BATTERY_CHANGED.equals(i.getAction())) readBattery(i);
             else readLink();
+            if (home && Intent.ACTION_TIME_TICK.equals(i.getAction())) hearMusic();
             changed.run();
         }
     };
@@ -278,7 +281,10 @@ final class Phone implements Sys {
         watch(CALENDAR, CalendarContract.CONTENT_URI, Manifest.permission.READ_CALENDAR);
         watch(CALLS, CallLog.Calls.CONTENT_URI, Manifest.permission.READ_CALL_LOG);
         watch(CONTACTS, ContactsContract.Contacts.CONTENT_URI, Manifest.permission.READ_CONTACTS);
-        if (home) findPlayer();
+        if (home) {
+            findPlayer();
+            hearMusic();
+        }
         work.removeCallbacks(catchUp);
         work.post(catchUp);
     }
@@ -1083,7 +1089,7 @@ final class Phone implements Sys {
     @Override
     public Media media() {
         MediaController c = player;
-        if (c == null) return null;
+        if (c == null) return heardMusic();
         MediaMetadata d = c.getMetadata();
         PlaybackState s = c.getPlaybackState();
         if (d == null || s == null) return null;
@@ -1101,13 +1107,100 @@ final class Phone implements Sys {
 
     @Override
     public void mediaCmd(int c) {
-        if (player == null) return;
+        if (player == null) {
+            pressKey(c < 0 ? KeyEvent.KEYCODE_MEDIA_PREVIOUS : c > 0 ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+            if (c == 0) heard = !heard;
+            if (heard) heardAt = android.os.SystemClock.elapsedRealtime();
+            work.removeCallbacks(checkMusic);
+            work.postDelayed(checkMusic, 800);
+            return;
+        }
         MediaController.TransportControls t = player.getTransportControls();
         PlaybackState s = player.getPlaybackState();
         if (c < 0) t.skipToPrevious();
         else if (c > 0) t.skipToNext();
         else if (s != null && s.getState() == PlaybackState.STATE_PLAYING) t.pause();
         else t.play();
+    }
+
+    // Without notification access there is no song name. Android still says whether music plays,
+    // and a media key goes to the app that played last. Checked only while home is in front:
+    // when it opens, once a minute, and just after a button press.
+    private boolean heard;
+    private long heardAt = -1;
+    private static final long KEEP_MS = 30 * 60000L;
+
+    private void hearMusic() {
+        try {
+            heard = audio.isMusicActive();
+        } catch (Exception e) {
+            heard = false;
+        }
+        if (heard) heardAt = android.os.SystemClock.elapsedRealtime();
+    }
+
+    private final Runnable checkMusic = new Runnable() {
+        @Override
+        public void run() {
+            hearMusic();
+            changed.run();
+        }
+    };
+
+    /** Music that played in the last half hour keeps its buttons, so it can be started again. */
+    private Media heardMusic() {
+        if (heardAt < 0 || !heard && android.os.SystemClock.elapsedRealtime() - heardAt > KEEP_MS) return null;
+        Media m = new Media();
+        m.title = "Music";
+        m.playing = heard;
+        return m;
+    }
+
+    private void pressKey(int code) {
+        try {
+            audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
+            audio.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+        } catch (Exception e) {
+            Crash.note(a, e);
+        }
+    }
+
+    // ------------------------------------------------------------ double tap to lock
+
+    private ComponentName lockAdmin() {
+        return new ComponentName(a, LockAdmin.class);
+    }
+
+    @Override
+    public void lockScreen() {
+        try {
+            DevicePolicyManager d = (DevicePolicyManager) a.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            if (d.isAdminActive(lockAdmin())) d.lockNow();
+            else askLockAdmin();
+        } catch (Exception e) {
+            Crash.note(a, e);
+        }
+    }
+
+    @Override
+    public void lockAdmin(boolean on) {
+        try {
+            DevicePolicyManager d = (DevicePolicyManager) a.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            boolean active = d.isAdminActive(lockAdmin());
+            if (on && !active) askLockAdmin();
+            else if (!on && active) d.removeActiveAdmin(lockAdmin());
+        } catch (Exception e) {
+            Crash.note(a, e);
+        }
+    }
+
+    private void askLockAdmin() {
+        a.startActivity(new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, lockAdmin())
+                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                        "A double tap on an empty part of home turns the screen off. "
+                                + "Android then asks for your PIN on the next unlock, not your fingerprint. "
+                                + "Turn the double tap off in LCD Home before you uninstall it."));
     }
 
     // ------------------------------------------------------------ levels and tiles

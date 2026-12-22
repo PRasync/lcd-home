@@ -193,7 +193,7 @@ final class Panel extends Pen {
                 tx(t.hi + "°", mid, at + 20, 18, Ink.MONO, SMALL, F);
             }
         }
-        if (lines) g.lines(lit ? 0x10000000 : 0x40000000, x, y, w, h - 1);
+        if (lines) g.lines(lit ? 0x10000000 : 0x26000000, x, y, w, h - 1);
     }
 
     /** The whole lock picture. The panel takes only a part of it. Returns the panel's top and bottom. */

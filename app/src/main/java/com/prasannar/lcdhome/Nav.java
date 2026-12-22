@@ -56,6 +56,10 @@ abstract class Nav extends Pen {
     int moveFrom = -1;
     /** Set when the last touch pressed something, so only real taps buzz. */
     boolean tapped;
+
+    /** When and where the last tap on an empty part of home was. */
+    private long emptyAt = -1000;
+    private float emptyX, emptyY;
     /** Runs from 1 to 0 after a page change. */
     float fade;
     Sys.Note replyTo;
@@ -239,6 +243,16 @@ abstract class Nav extends Pen {
                 // In a call the keys already play their tone.
                 if (on("clicks") && screen != CALL) s.click(h.act == KEY || h.act == TYPE || h.act == DIGIT || h.act == DEL || h.act == KEY_DEL);
                 perform(h.act, h.arg);
+            } else if (screen == HOME && sheet == null && num("dtlock", 0) == 1) {
+                long t = System.nanoTime() / 1000000L;
+                if (t - emptyAt < 350 && Math.hypot(x - emptyX, y - emptyY) < 40) {
+                    emptyAt = -1000;
+                    s.lockScreen();
+                } else {
+                    emptyAt = t;
+                    emptyX = x;
+                    emptyY = y;
+                }
             }
             return;
         }

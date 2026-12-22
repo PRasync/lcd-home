@@ -49,7 +49,7 @@ final class Words {
 
     private static final String HEAD = "LCD Home setup 1";
     /** What the file may hold. Numbers come with their highest value, lists with a star. Anything else could break a page. */
-    private static final String[] KNOWN = {"theme 2", "tint 3", "contrast 7", "lines 1", "strip 1", "fade 1", "clicks 1", "w.left 6", "w.mid 6", "w.right 6",
+    private static final String[] KNOWN = {"theme 2", "tint 3", "contrast 7", "lines 1", "strip 1", "fade 1", "clicks 1", "dtlock 1", "w.left 6", "w.mid 6", "w.right 6",
             "w.cal 1", "w.wx 1", "w.first 1", "cal.range 1", "cal.allday 1", "range 2", "lock.place 2", "lock.back 1", "lock.lit 1", "lock.wx 1", "lock.cal 1",
             "lock.names 1", "black 1", "kb 2", "grid.cols 5", "grid.size 2", "w.wxsize 1", "al.game 1", "al.social 1", "al.video 1", "al.shop 1",
             "unlocked *", "pins *", "hidden *", "locked *", "names *", "icons *"};
